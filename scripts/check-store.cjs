@@ -76,6 +76,8 @@ const manifest = JSON.parse(text('manifest.json'));
 const listing = text('store-assets/STORE-LISTING.md').replaceAll('\r\n', '\n');
 const submission = text('store-assets/SUBMISSION.md');
 const packageName = `TypePilot-v${manifest.version}.zip`;
+const publicVersion = text('AGENTS.md').match(/^Public Chrome Web Store version: (\d+(?:\.\d+)+)/m)?.[1];
+const publicPackageName = `TypePilot-v${publicVersion}.zip`;
 const storeUrl = 'https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm';
 const runtime = ['background.js', 'content.js', 'editor-state.js', 'x-post.js', 'manifest.json',
   'options.html', 'options.js', 'options.css', 'style.css', 'LICENSE', 'PRIVACY.md',
@@ -123,8 +125,9 @@ check('current public copy, Settings, and privacy disclosures agree', () => {
   }
   assert.ok(text('options.html').includes(`v${manifest.version}`));
   const structured = JSON.parse(text('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  assert.equal(structured.softwareVersion, manifest.version);
-  assert.ok(structured.downloadUrl.endsWith(packageName));
+  assert.ok(publicVersion, 'Missing public Store version');
+  assert.equal(structured.softwareVersion, publicVersion);
+  assert.ok(structured.downloadUrl.endsWith(publicPackageName));
   for (const name of ['README.md', 'index.html', 'options.html', 'store-assets/STORE-LISTING.md', 'PRIVACY.md']) {
     assert.ok(text(name).includes('Paid Services'), `${name}: missing separate API eligibility disclosure`);
   }
@@ -176,7 +179,7 @@ async function onlineChecks() {
   const cases = [
     ['public homepage matches current version and API disclosures', base, bytes => {
       const value = bytes.toString();
-      assert.ok(value.includes(`"softwareVersion": "${manifest.version}"`));
+      assert.ok(value.includes(`"softwareVersion": "${publicVersion}"`));
       assert.ok(value.includes('Paid Services') && !value.includes('Google Gemini Free'));
       assert.ok(value.includes(`"installUrl": "${storeUrl}"`));
       assert.ok(value.includes(`href="${storeUrl}">Add to Chrome</a>`));
@@ -198,15 +201,15 @@ async function onlineChecks() {
     ['published Chrome Web Store listing', storeUrl, bytes => {
       const value = bytes.toString();
       assert.ok(/<title>TypePilot - Chrome Web Store<\/title>/.test(value));
-      assert.ok(value.includes(manifest.version), 'Store does not show the current version');
+      assert.ok(value.includes(publicVersion), 'Store does not show the expected published version');
     }],
-    ['published release includes Store installation link', `https://api.github.com/repos/KyriakosGian/TypePilot/releases/tags/v${manifest.version}`, bytes => {
-      const release = JSON.parse(bytes);
-      assert.equal(release.draft, false);
-      assert.ok(release.body.includes(storeUrl));
+    ['public README includes current release and Store installation link', 'https://raw.githubusercontent.com/KyriakosGian/TypePilot/main/README.md', bytes => {
+      const readme = bytes.toString();
+      assert.ok(readme.includes(`Version ${publicVersion} is publicly available`));
+      assert.ok(readme.includes(storeUrl));
     }],
-    ['published ZIP checksum', `${repo}/releases/download/v${manifest.version}/${packageName}`, bytes => {
-      assert.equal(sha256(bytes), sha256(read(`release/${packageName}`)));
+    ['published ZIP checksum', `${base}release/${publicPackageName}`, bytes => {
+      assert.equal(sha256(bytes), sha256(read(`release/${publicPackageName}`)));
     }],
   ];
   await Promise.all(cases.map(async ([name, url, verify]) => {

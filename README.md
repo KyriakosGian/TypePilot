@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./store-assets/small-promo-440x280.png" width="440" alt="TypePilot Chrome Web Store promo"/>
   <h1>TypePilot - AI Writing Assistant</h1>
-  <img src="https://img.shields.io/badge/version-1.4.1-6c63ff?style=flat-square" alt="Version 1.4.1"/>
+  <img src="https://img.shields.io/badge/version-1.4.2-6c63ff?style=flat-square" alt="Version 1.4.2"/>
   <img src="https://img.shields.io/badge/manifest-v3-blue?style=flat-square" alt="Manifest V3"/>
   <img src="https://img.shields.io/badge/powered%20by-Gemini-orange?style=flat-square" alt="Powered by Gemini"/>
   <a href="https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm"><img src="https://img.shields.io/badge/Chrome_Web_Store-Available-4285f4?style=flat-square" alt="Available on the Chrome Web Store"/></a>
@@ -15,9 +15,14 @@ TypePilot is a Chrome extension for correcting and improving work-related writin
 
 TypePilot uses your own Google Gemini API key and communicates directly from the browser to Google. There is no TypePilot backend or intermediate proxy.
 
-Version 1.4.1 is publicly available on the [Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm) as of October 22, 2026.
+Version 1.4.2 is publicly available on the [Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
 
 The extension is free. Google API access is separate and is not guaranteed to be free. Google's current terms require users to be 18 or older, professional or business use, and supported regions. API clients made available in the EEA, Switzerland, or the UK require Paid Services, meaning an API project with an active billing account under those terms. Check the [Gemini API terms](https://ai.google.dev/gemini-api/terms), [available regions](https://ai.google.dev/gemini-api/docs/available-regions), and [pricing](https://ai.google.dev/gemini-api/docs/pricing) for your project before use.
+
+## What's New in 1.4.2
+
+- Fix now appears near the active end of selected text in wide fields and multiline editors.
+- The update does not change permissions, settings, or the Gemini integration.
 
 ## What's New in 1.4.1
 
@@ -85,7 +90,7 @@ installations, and avoid running both copies on the same pages.
 
 ### Manual installation (developers)
 
-1. Download the latest [TypePilot release](https://github.com/KyriakosGian/TypePilot/releases/latest).
+1. Download the [TypePilot 1.4.2 developer ZIP](release/TypePilot-v1.4.2.zip).
 2. Extract the downloaded ZIP file.
 3. Open `chrome://extensions/` in Chrome.
 4. Enable Developer mode.
@@ -128,7 +133,6 @@ The extension remains plain JavaScript and CSS with no runtime build or dependen
 - Run `node scripts/check-store.cjs` for read-only Store listing, image, package-content, and checksum checks.
 - Run `node tests/browser.cjs` with Playwright and its Chromium available for real unpacked-extension editor tests. `TYPEPILOT_PLAYWRIGHT` can point to an existing Playwright package and `PLAYWRIGHT_BROWSERS_PATH` to its browser cache.
 - Set `TYPEPILOT_CAPTURE=1` when running the browser suite to regenerate the five neutral store screenshots after the checks pass.
-- Set `TYPEPILOT_CAPTURE_LANDING=1` to capture only desktop/mobile homepage previews without changing Store screenshots.
 - GitHub Actions runs both the regression suite and Chromium editor checks on pushes and pull requests.
 - Run `powershell -File scripts/package.ps1` on Windows (or `pwsh -File scripts/package.ps1`) to regenerate the extension-only ZIP and checksums.
 
@@ -144,7 +148,7 @@ Read the full [TypePilot Privacy Policy](PRIVACY.md).
 
 ## Chrome Web Store and Future Updates
 
-TypePilot 1.4.1 is [published publicly on the Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
+TypePilot 1.4.2 is [published publicly on the Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
 The English [listing text](store-assets/STORE-LISTING.md) and
 [submission guide](store-assets/SUBMISSION.md) cover descriptions, images,
 permission justifications, data disclosures, and private reviewer instructions.

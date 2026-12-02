@@ -1,8 +1,8 @@
 # TypePilot Chrome Web Store Assets
 
-These files are prepared for the TypePilot 1.4.1 Chrome Web Store listing.
+These files support the existing TypePilot Chrome Web Store listing. The listing copy and images still apply to version 1.4.2.
 
-Version 1.4.1 is now [published publicly on the Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm), since October 22, 2026. These assets and instructions remain the reference for future updates.
+Version 1.4.2 is [published publicly on the Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm). These assets and instructions remain the reference for future updates.
 
 ## Listing text and submission guide
 

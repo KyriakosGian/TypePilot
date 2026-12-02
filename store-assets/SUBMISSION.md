@@ -1,9 +1,9 @@
 # TypePilot Chrome Web Store submission
 
-Version: 1.4.1. Prepared on October 18, 2026.
+Version: 1.4.2. Published with Public visibility on the
+[Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
+The listing shows November 29, 2026 as its last update.
 
-Publication update, October 22, 2026: version 1.4.1 was published with Public
-visibility on the [Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
 Use this guide as a reference for future updates to that same Store item, not
 as a reason to create a duplicate listing. Recheck the checklist for each new
 submission. The account owner supplies private account details only inside
@@ -12,8 +12,11 @@ data in this public repository, screenshots, issues, or release assets.
 
 ## 1. Upload package and listing
 
-- Package: `release/TypePilot-v1.4.1.zip`, not a ZIP of the repository.
-- Expected SHA-256: `04816DBC9C03876D09FFF5101AAB34E0BC595059A5AE1866985FC2BD8CC6225C`.
+- Package: `release/TypePilot-v1.4.2.zip`, not a ZIP of the repository.
+- Expected SHA-256: `7EA4FDA33F36EB88F3D57E9B87BD4084557BE69252EB53611B0F948283498B83`.
+- For future updates, open Package in the existing TypePilot item, upload the ZIP for the new version, and submit it for review.
+- This update fixes the Fix button placement, including for keyboard selections in wide fields and multiline text. Permissions, data handling, and listing text are unchanged.
+- After each Store update is published, sync the public version in the README, project homepage, and AGENTS.md.
 - Copy the listing fields from [STORE-LISTING.md](STORE-LISTING.md).
 - Run `node scripts/check-store.cjs` before using this package.
 - The ZIP contains the manifest at its root and runtime files only, plus privacy and licensing documents. Store texts and screenshots are separate dashboard uploads.
@@ -146,7 +149,7 @@ The following longer procedure is a reference for the reviewer steps, not text
 to paste into the 500-character field:
 
 ```text
-TypePilot 1.4.1 uses a Bring Your Own Key connection to Google Gemini. There is no TypePilot account or login. Use a working Gemini API key supplied through the private reviewer credentials field, or a reviewer's own eligible key. No key is embedded in the extension.
+TypePilot 1.4.2 uses a Bring Your Own Key connection to Google Gemini. There is no TypePilot account or login. Use a working Gemini API key supplied through the private reviewer credentials field, or a reviewer's own eligible key. No key is embedded in the extension.
 
 1. Open TypePilot Settings from its toolbar icon. Enter the review key, wait for model discovery, choose an available text model, and save. Gemini 2.5 Flash-Lite is the compatibility fallback when available to the key.
 2. Open https://kyriakosgian.github.io/TypePilot/store-assets/demo-page.html in a normal Chrome tab and refresh it after installation. This neutral demo has an editable message body and requires no sign-in. It does not send email or load a fake TypePilot implementation. The installed extension provides the writing controls.

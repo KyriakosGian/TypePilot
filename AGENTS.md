@@ -10,15 +10,18 @@ Never reuse private user context in source files, placeholders, examples, tests,
 
 TypePilot is a Chrome Extension using Manifest V3. It is a real-time AI writing assistant powered by the Google Gemini API and a Bring Your Own Key model. The extension communicates directly with Google without an intermediate backend.
 
-Current version: 1.4.1
+Current version: 1.4.2.
 
-Public Chrome Web Store version: 1.4.1, published October 22, 2026.
+Public Chrome Web Store version: 1.4.2, updated November 29, 2026.
 Listing: https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm
 Use the Store as the primary public installation route. Keep unpacked/ZIP
 instructions for development. Documentation-only changes do not require a new
 runtime package. Never overwrite already published release ZIPs.
 
 ## Development
+
+Keep temporary files outside the repository, clean up after success or failure,
+and verify that only intended source files and final deliverables remain.
 
 There is no runtime build or dependency installation. Load this directory as an unpacked extension from `chrome://extensions/`. Reload the extension and any existing test tab after changes. Run `node --test tests/regression.test.cjs` for dependency-free regression checks. `tests/browser.cjs` uses an existing Playwright/Chromium installation with a temporary profile and mocked Gemini responses.
 

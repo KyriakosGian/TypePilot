@@ -307,14 +307,69 @@ function isTypePilotFocused() {
   return Boolean(focused?.closest?.("#typepilot-btn, #typepilot-popup"));
 }
 
-function getSelectionAnchor(selection, fallbackElement = activeElement) {
-  if (selection?.rangeCount) {
-    const rect = selection.getRangeAt(0).getBoundingClientRect();
-    if (rect.width || rect.height) return { x: rect.right, y: rect.bottom };
+function getNativeSelectionAnchor(field, start, end) {
+  const bounds = field.getBoundingClientRect();
+  if (!field.clientWidth || !field.clientHeight) return null;
+  // Native controls expose offsets but no DOM Range for their text. Measure a
+  // hidden copy with the same text layout, then account for the control's scroll.
+  const style = getComputedStyle(field);
+  const singleLine = field.tagName === "INPUT";
+  const mirror = document.createElement("div");
+  mirror.style.cssText = "all:initial;position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;box-sizing:border-box;";
+  for (const property of [
+    "fontFamily", "fontSize", "fontStyle", "fontWeight", "fontStretch", "fontVariant",
+    "fontKerning", "fontFeatureSettings", "fontVariationSettings", "lineHeight",
+    "letterSpacing", "wordSpacing", "textAlign", "textIndent", "textTransform",
+    "direction", "tabSize", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  ]) mirror.style[property] = style[property];
+  const wraps = !singleLine && field.wrap !== "off";
+  mirror.style.width = `${field.clientWidth}px`;
+  mirror.style.whiteSpace = wraps ? "pre-wrap" : "pre";
+  mirror.style.overflowWrap = wraps ? "break-word" : "normal";
+  const value = field.value;
+  const text = document.createTextNode(value.endsWith("\n") ? value + "\u200b" : value);
+  mirror.appendChild(text);
+  document.documentElement.appendChild(mirror);
+  try {
+    const range = document.createRange();
+    range.setStart(text, start);
+    range.setEnd(text, end);
+    range.collapse(field.selectionDirection === "backward");
+    const caret = range.getBoundingClientRect();
+    if (!caret.height) return null;
+    const origin = mirror.getBoundingClientRect();
+    const left = bounds.left + field.clientLeft;
+    const top = bounds.top + field.clientTop;
+    const x = left + caret.left - origin.left - field.scrollLeft;
+    const y = singleLine
+      ? top + (field.clientHeight + caret.height) / 2
+      : top + caret.bottom - origin.top - field.scrollTop;
+    return {
+      x: Math.max(left, Math.min(x, left + field.clientWidth)),
+      y: Math.max(top, Math.min(y, top + field.clientHeight)),
+    };
+  } finally {
+    mirror.remove();
   }
-  const rect = fallbackElement?.getBoundingClientRect?.();
-  if (rect) return { x: Math.min(rect.right, window.innerWidth - 24), y: rect.bottom };
-  return { x: 20, y: 20 };
+}
+
+function getSelectionAnchor(selection, element, pointer) {
+  if (selection?.rangeCount) {
+    const range = selection.getRangeAt(0);
+    const focus = range.cloneRange();
+    focus.setStart(selection.focusNode, selection.focusOffset);
+    focus.collapse(true);
+    const caret = focus.getBoundingClientRect();
+    if (caret.height) return { x: caret.left, y: caret.bottom };
+    const rects = range.getClientRects();
+    const backward = selection.focusNode === range.startContainer && selection.focusOffset === range.startOffset;
+    const rect = rects[backward ? 0 : rects.length - 1];
+    if (rect) return { x: backward ? rect.left : rect.right, y: rect.bottom };
+  }
+  const rect = element.getBoundingClientRect();
+  if (pointer && pointer.x >= rect.left && pointer.x <= rect.right
+    && pointer.y >= rect.top && pointer.y <= rect.bottom) return pointer;
+  return { x: rect.left, y: rect.bottom };
 }
 
 function inspectCurrentSelection(anchor = null, pathNativeField = null) {
@@ -341,7 +396,8 @@ function inspectCurrentSelection(anchor = null, pathNativeField = null) {
     savedSelection = { start, end };
     savedRange = null;
     selectionSnapshot = TypePilotEditor.capture(activeElement, "native", savedSelection);
-    const position = anchor ?? getSelectionAnchor(null, activeElement);
+    const position = getNativeSelectionAnchor(activeElement, start, end)
+      ?? getSelectionAnchor(null, activeElement, anchor);
     showFloatingControl(position.x, position.y);
     return;
   }
@@ -366,7 +422,7 @@ function inspectCurrentSelection(anchor = null, pathNativeField = null) {
   selectionSnapshot = nextSnapshot;
   if (!selectionSnapshot) return;
   savedSelection = { start: 0, end: 0 };
-  const position = anchor ?? getSelectionAnchor(selection, editableRoot);
+  const position = getSelectionAnchor(selection, editableRoot, anchor);
   showFloatingControl(position.x, position.y);
 }
 

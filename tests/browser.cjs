@@ -6,7 +6,6 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.TYPEPILOT_PLAYWRIGHT || 'playwright');
 const root = path.resolve(__dirname, '..');
-const artifacts = path.join(root, '.test-artifacts');
 const contentTypes = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png' };
 let context;
 let page;
@@ -72,15 +71,17 @@ async function run(name, fn) {
   try { await fixture(); await fn(); passed++; console.log(`PASS ${name}`); }
   catch (error) {
     failures++; console.error(`FAIL ${name}: ${error.message}`);
-    fs.mkdirSync(artifacts, { recursive: true });
-    await page.screenshot({ path: path.join(artifacts, `failure-${failures}.png`) }).catch(() => {});
   }
 }
 
 (async () => {
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'typepilot-browser-'));
+  const tempRoot = fs.realpathSync(os.tmpdir());
+  const profile = fs.mkdtempSync(path.join(tempRoot, 'typepilot-browser-'));
   try {
+    await new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(0, '127.0.0.1', resolve);
+    });
     context = await chromium.launchPersistentContext(profile, {
       channel: 'chromium', headless: true, viewport: { width: 1280, height: 800 },
       args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`],
@@ -239,6 +240,61 @@ async function run(name, fn) {
       } finally { await options.close(); }
     });
 
+    await run('native keyboard selection stays by the text in a wide field', async () => {
+      const field = page.locator('#native');
+      await field.focus();
+      await page.keyboard.press('Home');
+      await page.keyboard.press('Shift+ArrowRight');
+      await page.keyboard.press('Shift+ArrowRight');
+      const control = page.locator('#typepilot-btn');
+      await control.waitFor();
+      const [button, editor] = await Promise.all([control.boundingBox(), field.boundingBox()]);
+      assert.ok(button.x > editor.x && button.x < editor.x + 100, 'Not aligned with the selected text');
+      assert.ok(button.y < editor.y + editor.height + 10, 'Anchored below the whole field');
+    });
+
+    await run('pointer selection and multiline selection use the visible focus edge', async () => {
+      const editor = page.locator('#rich');
+      const text = await editor.locator('strong').boundingBox();
+      await page.mouse.move(text.x + 1, text.y + text.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(text.x + text.width + 6, text.y + text.height / 2, { steps: 4 });
+      await page.mouse.up();
+      const control = page.locator('#typepilot-btn');
+      await control.waitFor();
+      assert.ok(Math.abs((await control.boundingBox()).x - text.x - text.width) < 35);
+
+      await page.keyboard.press('Escape');
+      const focusX = await editor.evaluate(element => {
+        const first = element.firstElementChild;
+        first.textContent = 'A much longer opening line that extends to the right.';
+        const last = element.lastElementChild.firstChild;
+        getSelection().setBaseAndExtent(first.firstChild, 0, last, 2);
+        const caret = document.createRange();
+        caret.setStart(last, 2);
+        caret.collapse(true);
+        return caret.getBoundingClientRect().left;
+      });
+      await control.waitFor();
+      assert.ok(Math.abs((await control.boundingBox()).x - focusX) < 35, 'Used the widest line instead of the selection end');
+    });
+
+    await run('selection near the viewport edge keeps Fix on screen', async () => {
+      const editor = page.locator('#rich');
+      await editor.evaluate(element => {
+        Object.assign(element.style, { position: 'fixed', right: '0', bottom: '0', width: '180px', textAlign: 'right' });
+        const last = element.lastElementChild.firstChild;
+        element.focus();
+        getSelection().setBaseAndExtent(last, 0, last, last.length);
+      });
+      const control = page.locator('#typepilot-btn');
+      await control.waitFor();
+      await page.waitForFunction(() => {
+        const rect = document.querySelector('#typepilot-btn')?.getBoundingClientRect();
+        return rect && rect.right <= innerWidth && rect.bottom <= innerHeight;
+      });
+    });
+
     await run('landing page disclosures and screenshots fit desktop and mobile', async () => {
       try {
         for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
@@ -253,7 +309,8 @@ async function run(name, fn) {
           await install.scrollIntoViewIfNeeded();
           const bounds = await install.boundingBox();
           assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= viewport.width + 1, 'Store button overflows viewport');
-          assert.match(await page.getByRole('link', { name: 'Developer ZIP v1.4.1', exact: true }).getAttribute('href'), /\/releases\/download\/v1\.4\.1\/TypePilot-v1\.4\.1\.zip$/);
+          const version = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()).softwareVersion;
+          assert.equal(await page.getByRole('link', { name: `Developer ZIP v${version}`, exact: true }).getAttribute('href'), `release/TypePilot-v${version}.zip`);
           const layout = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth }));
           assert.ok(layout.content <= layout.width + 1, `Horizontal overflow at ${viewport.width}px`);
           for (const picture of await page.locator('img[src*="screenshots/"]').all()) {
@@ -264,13 +321,6 @@ async function run(name, fn) {
               return { width: parseFloat(style.width), height: parseFloat(style.height), natural: element.naturalWidth / element.naturalHeight, fit: style.objectFit };
             });
             assert.ok(shape.fit !== 'fill' || Math.abs(shape.width / shape.height - shape.natural) < 0.02, 'Stretched screenshot');
-          }
-          if (process.env.TYPEPILOT_CAPTURE === '1' || process.env.TYPEPILOT_CAPTURE_LANDING === '1') {
-            fs.mkdirSync(artifacts, { recursive: true });
-            await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-            await page.screenshot({ animations: 'disabled', path: path.join(artifacts, `landing-${viewport.width}.png`) });
-            await page.locator('#install').scrollIntoViewIfNeeded();
-            await page.screenshot({ animations: 'disabled', path: path.join(artifacts, `install-${viewport.width}.png`) });
           }
         }
       } finally { await page.setViewportSize({ width: 1280, height: 800 }); }
@@ -309,9 +359,16 @@ async function run(name, fn) {
     }
     console.log(`${passed} browser checks passed.`);
   } finally {
-    if (context) await context.close();
-    await new Promise(resolve => server.close(resolve));
-    // This directory was created by mkdtemp for this test only.
-    if (profile.startsWith(path.join(os.tmpdir(), 'typepilot-browser-'))) fs.rmSync(profile, { recursive: true, force: true });
+    try {
+      if (context) await context.close();
+    } finally {
+      try {
+        if (server.listening) await new Promise(resolve => server.close(resolve));
+      } finally {
+        if (fs.existsSync(profile) && fs.realpathSync(profile) === profile && path.dirname(profile) === tempRoot) {
+          fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+        }
+      }
+    }
   }
 })().catch(error => { console.error(error.message); process.exitCode = 1; });

@@ -1,12 +1,12 @@
 # TypePilot Chrome Web Store listing
 
-Prepared for version 1.4.1. Copy only the text inside the relevant blocks into
+The existing listing copy applies to the published version 1.4.2. Copy only the text inside the relevant blocks into
 the dashboard. This English listing matches the extension's English interface.
 The 25 translation targets are writing features, not 25 localized interfaces.
 
 ## Published listing
 
-Version 1.4.1 was published with Public visibility on October 22, 2026:
+Version 1.4.2 is published with Public visibility. The listing shows November 29, 2026 as its last update:
 [TypePilot on the Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
 The description below is the reference copy for future maintenance. This
 publication update does not change the Store package or its description.

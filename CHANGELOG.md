@@ -2,6 +2,17 @@
 
 All notable changes to TypePilot are documented here.
 
+## [1.4.2] - 2026-11-29
+
+Published on the [Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
+
+### Fixed
+
+- Keep the Fix button near the active end of selected text, including in wide fields and when the selection spans multiple lines.
+- Measure native text selections using the field's layout and scroll position. Keep the control inside the viewport.
+- Cover keyboard selection, pointer selection, multiline editors, and viewport edges in Chromium tests.
+- Keep temporary browser test profiles outside the repository and do not leave diagnostic screenshots after runs.
+
 ## [Documentation] - 2026-10-22
 
 - TypePilot 1.4.1 was published publicly on the [Chrome Web Store](https://chromewebstore.google.com/detail/typepilot/ggbcehbgoodblpdpjgglbhfnkmjmhdcm).
